@@ -1,0 +1,33 @@
+# APISIX configuration template.
+# scripts/prepare-apisix.sh replaces __ADMIN_KEY__ and copies this file
+# to /opt/apisix/conf/config.yaml.
+
+apisix:
+  node_listen: 9080          # HTTP gateway
+  ssl:
+    enable: true
+    listen:
+      - port: 9443           # HTTPS gateway
+
+deployment:
+  role: traditional
+  role_traditional:
+    config_provider: etcd
+
+  admin:
+    admin_key_required: true
+    admin_key:
+      - name: admin
+        key: __ADMIN_KEY__
+        role: admin
+    allow_admin:
+      - 127.0.0.0/24         # Admin API only from the VM itself
+    admin_listen:
+      ip: 127.0.0.1
+      port: 9180
+
+  etcd:
+    host:
+      - "http://127.0.0.1:2379"   # native etcd on the host
+    prefix: /apisix
+    timeout: 30

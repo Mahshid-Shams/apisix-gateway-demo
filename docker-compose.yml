@@ -1,0 +1,18 @@
+services:
+  apisix:
+    image: ${APISIX_IMAGE:-apache/apisix:3.18.0-debian}
+    container_name: apisix
+    # Host networking so APISIX can reach native etcd on 127.0.0.1:2379
+    # without exposing etcd outside the VM.
+    network_mode: host
+    restart: unless-stopped
+    volumes:
+      - /opt/apisix/conf/config.yaml:/usr/local/apisix/conf/config.yaml
+
+  backend:
+    build: ./backend
+    container_name: parts-backend
+    # Bound to localhost only: clients must go through the gateway.
+    ports:
+      - "127.0.0.1:8006:8006"
+    restart: unless-stopped
